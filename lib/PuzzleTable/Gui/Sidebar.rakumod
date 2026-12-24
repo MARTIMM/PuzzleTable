@@ -288,7 +288,7 @@ method sidebar-status (
 
   if ! $!done-totals {
     my Bool $v = self.process-totals( :set, :a(@cat-status), :receive);
-    $!config.log("Totals check after set @cat-status.raku(): $v");
+#    $!config.log("Totals check after set @cat-status.raku(): $v");
   }
 }
 

@@ -284,7 +284,7 @@ method category-drop (
 
     my UInt $t = $status-after[0] - $status-before[0];
     my Bool $v = self.process-totals( :set, :a( $t, $t, 0, 0), :receive);
-    $!config.log("Totals check after set [ $t, $t, 0, 0]: $v");
+#    $!config.log("Totals check after set [ $t, $t, 0, 0]: $v");
 
 #note "$?LINE update DND: $category, $!container, $!root-dir";
     $*main-window.sidebar.select-category(
