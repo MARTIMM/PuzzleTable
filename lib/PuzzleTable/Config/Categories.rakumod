@@ -84,8 +84,6 @@ method save-categories-config ( ) {
 
   # Save categories config
   for $!categories-config.keys -> $root-dir {
-#note "$?LINE $root-dir";
-
     $!config-paths{$root-dir}.IO.spurt(
       save-yaml($!categories-config{$root-dir})
     );
@@ -613,7 +611,6 @@ method move-puzzle (
   Str:D $puzzle-id
 ) {
   my $t0 = now;
-
   my PuzzleTable::Config::Category $c-to .= new(
     :category-name($to-cat), :container($to-cont), :root-dir($root-dir-to)
   );
