@@ -188,6 +188,11 @@ method get-supplier ( --> Supplier ) {
 }
 
 #-------------------------------------------------------------------------------
+method get-supply ( --> Supply ) {
+  $!supply
+}
+
+#-------------------------------------------------------------------------------
 method emit-data (
   SupplyCode:D :$code, Bool :$receive = False, *%data --> Mu
 ) {
