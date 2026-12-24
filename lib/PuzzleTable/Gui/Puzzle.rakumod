@@ -112,18 +112,16 @@ method do-move-puzzles (
 ) {
 #  note "do move";
   my Bool $sts-ok = False;
-
   my Str $current-cat = $!config.get-current-category;
   my Str $dest-cat = $category-dd.get-dropdown-text;
   my Str $dest-cont = $container-dd.get-dropdown-text;
-  my Str $dest-root = $*multiple-roots
-                        ?? $roots-dd.get-dropdown-text
-                        !! $!config.get-current-root
-                        ;
+  my Str $dest-root = $roots-dd.get-dropdown-text;
+  my Str $root-dir = $!config.get-root-path($dest-root);
+note "$?LINE $current-cat, $dest-cat, $dest-cont, $root-dir, $dest-root";
 
   if $current-cat eq $dest-cat and
      $!config.get-current-container eq $dest-cont and
-     $!config.get-current-root eq $dest-root
+     $!config.get-current-root eq $root-dir
   {
     $dialog.set-status(
       'Selected container and category is same as current one'
@@ -138,7 +136,7 @@ method do-move-puzzles (
 #note "$?LINE $i, $item-pos, $*main-window.table.puzzle-objects.get-string($item-pos)";
 
       $!config.move-puzzle(
-        $from-category, $dest-cat, $dest-cont, $dest-root,
+        $from-category, $dest-cat, $dest-cont, $root-dir,
         $*main-window.table.puzzle-objects.get-string($item-pos)
       );
     }
@@ -154,7 +152,7 @@ method do-move-puzzles (
     $*main-window.sidebar.select-category(
       :category($dest-cat),
       :container($dest-cont),
-      :root-dir($dest-root)
+      :$root-dir
     );
 
     $*main-window.sidebar.fill-sidebar;
