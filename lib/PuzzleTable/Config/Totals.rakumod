@@ -10,7 +10,7 @@ has @!totals;
 
 #-------------------------------------------------------------------------------
 submethod BUILD ( Supply :$!supply ) {
-  self!init-totals;
+  self.init-totals;
 
   $!supply.tap(
     -> Hash $command {
@@ -59,7 +59,7 @@ submethod BUILD ( Supply :$!supply ) {
 }
 
 #-------------------------------------------------------------------------------
-method !init-totals ( ) {
+method init-totals ( ) {
   @!totals = [ 0, 0, 0, 0];
 }
 
