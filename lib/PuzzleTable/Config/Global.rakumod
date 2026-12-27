@@ -262,6 +262,7 @@ multi method get-root-path ( UInt $entry --> Str ) {
 
 #-------------------------------------------------------------------------------
 multi method get-root-path ( Str $title --> Str ) {
+note "$?LINE $title";
   $!puzzle-dirextories<by-title>{$title}<path>
 }
 

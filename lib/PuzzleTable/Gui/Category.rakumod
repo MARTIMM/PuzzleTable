@@ -112,6 +112,8 @@ method do-category-add (
     my Str $msg = $!config.add-category(
       $category, $container, :lockable($check-button.get-active), :$root-dir
     );
+note "$?LINE $root-title, $root-dir, $container";
+note "$?LINE $msg";
 
     if ?$msg {
       $dialog.set-status($msg);
@@ -154,7 +156,9 @@ method category-rename ( N-Object $parameter ) {
 method category-rename2 (
   Str:D $select-category, Str:D $select-container, Str:D $select-root-dir
 ) {
-  $!config.log("Start rename, Current roots: $!config.get-roots()");
+  $!config.log(
+    "Start rename, Current roots:\n  " ~ $!config.get-roots().join("\n  ")
+  );
 
   # Prepare dialog entries.
   # An entry to change the name of the selected category, prefilled with
@@ -271,9 +275,11 @@ method do-category-rename (
     }
 
     else {
+note "$?LINE $ncont, $ocont, $nroot-path, $oroot-path";
+note "$?LINE ", ($ncont ne $ocont) or ($nroot-path ne $oroot-path);
       $*main-window.sidebar.update-sidebar( $ncont, $nroot-title);
       $*main-window.sidebar.update-sidebar( $ocont, $oroot-title)
-        if $ncont ne $ocont or $nroot-path ne $oroot-path;
+        if ($ncont ne $ocont) or ($nroot-path ne $oroot-path);
 
 #      $*main-window.sidebar.fill-sidebar;
 #      if $ocat eq $!config.get-current-category and

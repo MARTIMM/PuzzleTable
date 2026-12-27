@@ -149,6 +149,7 @@ Construction of the sidebar:
       @cat-expanders.push: $cat-expander;
       $row-count++;
     }
+note "$?LINE $root-nbr, $root-dir, $!config.get-root-title($root-dir);";
 
     $expander-color-count++;
 
@@ -406,6 +407,8 @@ multi method update-sidebar (
 
   # Get the expander of the particular root
   my Int $row-count = $!config.get-root-nbr($root-title);
+note "$?LINE $root-title, $row-count";
+
   my Gnome::Gtk4::Expander() $root-expander =
     $!sidebar-grid.get-child-at( 0, $row-count);
 
@@ -415,15 +418,21 @@ multi method update-sidebar (
   my $c-count = 0;
   my @containers = $!config.get-containers($root-dir);
   for @containers -> $c {
+note "$?LINE $root-dir.IO.basename(), $root-title, $container, $c, $c-count";
     if $container ~~ m/^ $c '_EX_'? $/ {
 #      my Gnome::Gtk4::Expander() $container-expander =
 #        $container-grid.get-child-at( 0, $c-count);
 #      my Gnome::Gtk4::Grid() $category-grid =
 #        self.set-category-grid( $container, $root-dir, $row-count);
 #      $container-expander.set-child($category-grid);
-
-      my Gnome::Gtk4::Expander $container-expander = @cat-expanders[$c-count];
-      $container-expander.set-category-grid($row-count);
+my $ri = $!config.get-root-nbr($root-title);
+note "$?LINE $ri, $root-title";
+#TODO problem @cat-expanders runs over several roots. Need an array of arrays
+# to get to proper catagory of the right root
+#my Gnome::Gtk4::Expander() $root-expander =
+#  $!sidebar-grid.get-child-at( 0, $ri);
+      my Gnome::Gtk4::Expander $container-expander = @cat-expanders[$ri];
+      $container-expander.set-category-grid( $row-count, :debug);
 
 #      $container-expander.set-child($category-grid);
 

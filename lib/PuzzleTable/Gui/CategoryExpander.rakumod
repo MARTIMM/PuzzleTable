@@ -112,13 +112,14 @@ method expand-category-container ( ) {
 
 #-------------------------------------------------------------------------------
 #method set-category-grid ( Int $expander-color-count --> Gnome::Gtk4::Grid ) {
-method set-category-grid ( Int $expander-color-count ) {
+method set-category-grid ( Int $expander-color-count, Bool :$debug = False ) {
   my Int $cat-row-count = 0;
   my Gnome::Gtk4::Grid $category-grid .= new-grid;
 
   # Get categories for $!container and $!root-dir.
   my @categories = $!config.get-categories( $!container, $!root-dir);
   for @categories -> $category {
+note "$?LINE $category, $expander-color-count, $!container, $!root-dir" if $debug;
 
     # Each category is a button. When clicked, it shows the puzzles
     # of this category on the puzzle table
