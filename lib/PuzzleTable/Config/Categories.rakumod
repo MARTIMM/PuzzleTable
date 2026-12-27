@@ -23,6 +23,12 @@ submethod BUILD ( Str:D :$root-dir, :$!config ) {
 #-------------------------------------------------------------------------------
 method load-category-config ( Str:D $root-dir is copy ) {
 
+  state Bool $load-start-msg = True;
+  if $load-start-msg {
+    $!config.log("Load configurations:");
+    $load-start-msg = False;
+  }
+
   my $t0 = now;
 
   if $!config-paths{$root-dir}:!exists {
@@ -45,7 +51,7 @@ method load-category-config ( Str:D $root-dir is copy ) {
     :category-name<Default>, :container<Default>, :$root-dir
   );
 
-  $!config.log( "Time to load $root-dir config", :$t0);
+  $!config.log( "  load $root-dir", :$t0);
 }
 
 #-------------------------------------------------------------------------------
@@ -191,8 +197,7 @@ note "$?LINE to: $cat-to, $cont-to, $root-dir-to";
     $!config.log( "Time to move category $cat-from", :$t0);
   }
 
-  elsif $categories-to<categories>{$cat-to}:exists
-  {
+  elsif $categories-to<categories>{$cat-to}:exists {
     $message = 'Destination already exists';
   }
 
