@@ -1,7 +1,7 @@
 {
   "description": "Puzzle table using Palapeli on Linux to play",
   "name": "PuzzleTable",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "auth": "cpan:MARTIMM",
   "author": "Marcel Timmerman",
   "tags": [ "Raku", "Gnome", "Gtk4", "Puzzle table", "Palapeli"],
@@ -21,6 +21,7 @@
     "PuzzleTable::Gui::MenuBar": "lib/PuzzleTable/Gui/MenuBar.rakumod",
     "PuzzleTable::Gui::MessageDialog": "lib/PuzzleTable/Gui/MessageDialog.rakumod",
     "PuzzleTable::Gui::Puzzle": "lib/PuzzleTable/Gui/Puzzle.rakumod",
+    "PuzzleTable::Gui::RootExpander": "lib/PuzzleTable/Gui/RootExpander.rakumod",
     "PuzzleTable::Gui::Settings": "lib/PuzzleTable/Gui/Settings.rakumod",
     "PuzzleTable::Gui::Shortcut": "lib/PuzzleTable/Gui/Shortcut.rakumod",
     "PuzzleTable::Gui::Sidebar": "lib/PuzzleTable/Gui/Sidebar.rakumod",
