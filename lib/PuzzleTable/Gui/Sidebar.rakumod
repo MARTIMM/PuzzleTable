@@ -15,6 +15,7 @@ use PuzzleTable::Config;
 use PuzzleTable::Config::Category;
 use PuzzleTable::Gui::Category;
 use PuzzleTable::Gui::CategoryExpander;
+use PuzzleTable::Gui::RootExpander;
 
 use GnomeTools::Gtk::DND;
 
@@ -49,7 +50,8 @@ has Bool $!done-totals;
 has Gnome::Gtk4::Grid() $!sidebar-grid;
 #has PuzzleTable::Config::DragInfo $!drag-info;
 
-has PuzzleTable::Gui::CategoryExpander @cat-expanders;
+has PuzzleTable::Gui::RootExpander @root-expanders;
+#has PuzzleTable::Gui::CategoryExpander @cat-expanders;
 
 #-------------------------------------------------------------------------------
 # Initialize from main page
@@ -66,7 +68,7 @@ submethod BUILD ( ) {
 #  $!scrolled-window.set-min-content-width(200);
   $!scrolled-window.set-max-content-width(450);
 
-  @cat-expanders = ();
+#  @cat-expanders = ();
 }
 
 #-------------------------------------------------------------------------------
@@ -88,6 +90,8 @@ Construction of the sidebar:
 
   my $t0 = now;
 
+  @root-expanders = ();
+
   #$!totals = [ 0, 0, 0, 0];
   $!done-totals = False;
 
@@ -107,13 +111,17 @@ Construction of the sidebar:
     my Str $root-dir = $!config.get-root-path($root-nbr);
 #note "$?LINE $nbr-roots, $root-nbr, $root-dir";
 
-    my $row-count = 0;
+#    my $row-count = 0;
     my Gnome::Gtk4::Grid $container-grid .= new-grid;
 
     # Make the puzzle root expander and set the $container-grid as its child
-    my Gnome::Gtk4::Expander $root-expander =
-      self.sidebar-root-expander( $root-nbr, $root-dir, $container-grid);
-
+    my PuzzleTable::Gui::RootExpander $root-expander .= new(
+      :$root-dir, :$expander-color-count
+    );
+#    my Gnome::Gtk4::Expander $root-expander =
+#      self.sidebar-root-expander( $root-nbr, $root-dir, $container-grid);
+    @root-expanders.push: $root-expander;
+#`{{
     # Loop through all containers and make expanders for each of them
     my @containers = $!config.get-containers($root-dir);
     for @containers -> $container {
@@ -149,6 +157,7 @@ Construction of the sidebar:
       @cat-expanders.push: $cat-expander;
       $row-count++;
     }
+}}
 note "$?LINE $root-nbr, $root-dir, $!config.get-root-title($root-dir);";
 
     $expander-color-count++;
@@ -184,6 +193,7 @@ my Gnome::Gtk4::Expander() $ex = $!sidebar-grid.get-child-at( 0, 0);
   $!config.log("Time to fill sidebar: {(now - $t0).fmt('%.1f sec.')}.");
 }
 
+#`{{
 #-------------------------------------------------------------------------------
 method sidebar-root-expander (
   Int $root-nbr, Str $root-dir, Gnome::Gtk4::Grid $container-grid
@@ -213,6 +223,7 @@ method sidebar-root-expander (
 
   $expander
 }
+}}
 
 #-------------------------------------------------------------------------------
 method expand-root (
@@ -226,7 +237,7 @@ method expand-root (
 #  );
 #note "$?LINE expand root $root-dir";
 }
-
+#`{{
 #-------------------------------------------------------------------------------
 method sidebar-category-expander (
   Str $container, Str $root-dir, Int $expander-color-count,
@@ -262,6 +273,7 @@ method sidebar-category-expander (
 
   $expander
 }
+}}
 
 #-------------------------------------------------------------------------------
 method sidebar-status (
@@ -406,11 +418,11 @@ multi method update-sidebar (
 #  $!sidebar-grid = $!scrolled-window.get-child;
 
   # Get the expander of the particular root
-  my Int $row-count = $!config.get-root-nbr($root-title);
-note "$?LINE $root-title, $row-count";
+  my Int $root-entry = $!config.get-root-nbr($root-title);
+note "$?LINE $root-title, $root-entry";
 
   my Gnome::Gtk4::Expander() $root-expander =
-    $!sidebar-grid.get-child-at( 0, $row-count);
+    $!sidebar-grid.get-child-at( 0, $root-entry);
 
   # Find the container where the categories need to be updated. To fid the
   # container we must go through all container grids 
@@ -423,7 +435,7 @@ note "$?LINE $root-dir.IO.basename(), $root-title, $container, $c, $c-count";
 #      my Gnome::Gtk4::Expander() $container-expander =
 #        $container-grid.get-child-at( 0, $c-count);
 #      my Gnome::Gtk4::Grid() $category-grid =
-#        self.set-category-grid( $container, $root-dir, $row-count);
+#        self.set-category-grid( $container, $root-dir, $root-entry);
 #      $container-expander.set-child($category-grid);
 my $ri = $!config.get-root-nbr($root-title);
 note "$?LINE $ri, $root-title";
@@ -431,8 +443,8 @@ note "$?LINE $ri, $root-title";
 # to get to proper catagory of the right root
 #my Gnome::Gtk4::Expander() $root-expander =
 #  $!sidebar-grid.get-child-at( 0, $ri);
-      my Gnome::Gtk4::Expander $container-expander = @cat-expanders[$ri];
-      $container-expander.set-category-grid( $row-count, :debug);
+      my PuzzleTable::Gui::RootExpander $root-expander = @root-expanders[$ri];
+      $root-expander.set-category-grid( $root-entry, $c);
 
 #      $container-expander.set-child($category-grid);
 
