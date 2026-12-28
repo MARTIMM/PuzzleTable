@@ -29,7 +29,7 @@ use GnomeTools::Gtk::DND;
 =head1 Description
 
 Purpose is to hold a part of the categories from a root/container and
-displayes it in an Expander.
+displays it in an Expander.
 
 =end pod
 
