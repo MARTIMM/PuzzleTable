@@ -1,20 +1,32 @@
+
+use v6.d;
+
 =begin pod
 =TITLE PuzzleTable::Gui::Sidebar
 
 =head1 Description
 
+The sidebar is a widget to show the roots and their containers. Each container has a set of categories and each category has puzzles. The root is a B<PuzzleTable::Gui::RootExpander> and the container is a B<PuzzleTable::Gui::CategoryExpander>.
+
+Construction of the sidebar:
+
+=item The view is a B<Gnome::Gtk4::ScrolledWindow> with a grid as its child.
+  The grid has rows for objects holding a puzzle root. At the start, there
+  is only one root at '~/.config/io.github.martimm.puzzle-table/'.
+=item Each root object has a grid. The grid has rows for container objects holding category containers.
+=item Each grid row in the container object has 5 columns for each category in the container.
+=item2 a button to show the puzzles in the category.
+=item2 and 4 numbers; The number of puzzles, the number of unplayed puzzles, the number of unfinished puzzles, and the number of finished puzzles.
 
 =end pod
-
-
-use v6.d;
+#-------------------------------------------------------------------------------
 
 use PuzzleTable::Types;
 use PuzzleTable::Config;
 #use PuzzleTable::Config::DragInfo;
 use PuzzleTable::Config::Category;
 use PuzzleTable::Gui::Category;
-use PuzzleTable::Gui::CategoryExpander;
+#use PuzzleTable::Gui::CategoryExpander;
 use PuzzleTable::Gui::RootExpander;
 
 use GnomeTools::Gtk::DND;
@@ -73,20 +85,6 @@ submethod BUILD ( ) {
 
 #-------------------------------------------------------------------------------
 method fill-sidebar ( ) {
-#`{{
-Construction of the sidebar:
-
-  The view is a ScrolledWindow with a grid as its child.
-    The grid has rows for expanders holding a puzzle root. At the start, there
-    is only one root at '~/.config/io.github.martimm.puzzle-table/'.
-    Each expander has a grid.
-      The grid has rows for expanders holding category containers.
-      Each expander has a grid.
-        Each grid row has 5 columns for each category in the container.
-          a button to show the puzzles in the category.
-          and 4 numbers; nbr puzzles, nbr unplayed, nbr unfinished,
-           nbr finished.
-}}
 
   my $t0 = now;
 
@@ -192,89 +190,6 @@ my Gnome::Gtk4::Expander() $ex = $!sidebar-grid.get-child-at( 0, 0);
 
   $!config.log("Time to fill sidebar: {(now - $t0).fmt('%.1f sec.')}.");
 }
-
-#`{{
-#-------------------------------------------------------------------------------
-method sidebar-root-expander (
-  Int $root-nbr, Str $root-dir, Gnome::Gtk4::Grid $container-grid
-  --> Gnome::Gtk4::Expander
-) {
-  with my Gnome::Gtk4::Expander $expander .= new-expander(Str) {
-    given my Gnome::Gtk4::Label $l .= new-label {
-      .set-text($!config.get-root-title($root-nbr));
-      .set-hexpand(True);
-      .set-halign(GTK_ALIGN_START);
-      $!config.set-css(
-        .get-style-context, :css-class<sidebar-root-expander-label>
-      );
-    }
-
-    .set-label-widget($l);
-    .set-hexpand(True);
-    .set-halign(GTK_ALIGN_FILL);
-
-    .set-expanded($!config.is-root-expanded($root-nbr));
-    .set-child($container-grid);
-
-#    $!config.set-css( .get-style-context, :css-class<root-expander>);
-
-    .register-signal( self, 'expand-root', 'activate', :$root-nbr);
-  }
-
-  $expander
-}
-}}
-#`{{
-#-------------------------------------------------------------------------------
-method expand-root (
-  Gnome::Gtk4::Expander() :_native-object($expander), Int :$root-nbr
-) {
-  $!config.set-root-expanded(
-    $root-nbr, $expander.get-expanded ?? False !! True
-  );
-#  $!config.set-expand(
-#    $container, $root-dir, $expander.get-expanded ?? False !! True
-#  );
-#note "$?LINE expand root $root-dir";
-}
-}}
-#`{{
-#-------------------------------------------------------------------------------
-method sidebar-category-expander (
-  Str $container, Str $root-dir, Int $expander-color-count,
-  Gnome::Gtk4::Grid $category-grid
-  --> Gnome::Gtk4::Expander
-) {
-  with my Gnome::Gtk4::Expander $expander .= new-expander(Str) {
-    my Str $css-class = "pt-sidebar-expander-ptr$expander-color-count";
-#note "$?LINE $container, $css-class";
-#$root-dir.IO.basename
-    $!config.set-css( .get-style-context, :$css-class);
-
-    given my Gnome::Gtk4::Label $l .= new-label {
-      .set-text($container);
-      .set-hexpand(True);
-      .set-halign(GTK_ALIGN_START);
-      $!config.set-css(
-        .get-style-context, :css-class<sidebar-container-expander-label>
-      );
-    }
-
-    .set-label-widget($l);
-    .set-hexpand(True);
-    .set-halign(GTK_ALIGN_FILL);
-
-    .set-child($category-grid);
-    .set-expanded($!config.is-expanded( $container, $root-dir));
-
-    $!config.set-css( .get-style-context, :css-class<category-expander>);
-
-    .register-signal( self, 'expand-category-container', 'activate', :$container, :$root-dir);
-  }
-
-  $expander
-}
-}}
 
 #-------------------------------------------------------------------------------
 method sidebar-status (
@@ -471,6 +386,89 @@ method process-totals (|c) {
 
 =finish
 
+
+#`{{
+#-------------------------------------------------------------------------------
+method sidebar-root-expander (
+  Int $root-nbr, Str $root-dir, Gnome::Gtk4::Grid $container-grid
+  --> Gnome::Gtk4::Expander
+) {
+  with my Gnome::Gtk4::Expander $expander .= new-expander(Str) {
+    given my Gnome::Gtk4::Label $l .= new-label {
+      .set-text($!config.get-root-title($root-nbr));
+      .set-hexpand(True);
+      .set-halign(GTK_ALIGN_START);
+      $!config.set-css(
+        .get-style-context, :css-class<sidebar-root-expander-label>
+      );
+    }
+
+    .set-label-widget($l);
+    .set-hexpand(True);
+    .set-halign(GTK_ALIGN_FILL);
+
+    .set-expanded($!config.is-root-expanded($root-nbr));
+    .set-child($container-grid);
+
+#    $!config.set-css( .get-style-context, :css-class<root-expander>);
+
+    .register-signal( self, 'expand-root', 'activate', :$root-nbr);
+  }
+
+  $expander
+}
+}}
+#`{{
+#-------------------------------------------------------------------------------
+method expand-root (
+  Gnome::Gtk4::Expander() :_native-object($expander), Int :$root-nbr
+) {
+  $!config.set-root-expanded(
+    $root-nbr, $expander.get-expanded ?? False !! True
+  );
+#  $!config.set-expand(
+#    $container, $root-dir, $expander.get-expanded ?? False !! True
+#  );
+#note "$?LINE expand root $root-dir";
+}
+}}
+#`{{
+#-------------------------------------------------------------------------------
+method sidebar-category-expander (
+  Str $container, Str $root-dir, Int $expander-color-count,
+  Gnome::Gtk4::Grid $category-grid
+  --> Gnome::Gtk4::Expander
+) {
+  with my Gnome::Gtk4::Expander $expander .= new-expander(Str) {
+    my Str $css-class = "pt-sidebar-expander-ptr$expander-color-count";
+#note "$?LINE $container, $css-class";
+#$root-dir.IO.basename
+    $!config.set-css( .get-style-context, :$css-class);
+
+    given my Gnome::Gtk4::Label $l .= new-label {
+      .set-text($container);
+      .set-hexpand(True);
+      .set-halign(GTK_ALIGN_START);
+      $!config.set-css(
+        .get-style-context, :css-class<sidebar-container-expander-label>
+      );
+    }
+
+    .set-label-widget($l);
+    .set-hexpand(True);
+    .set-halign(GTK_ALIGN_FILL);
+
+    .set-child($category-grid);
+    .set-expanded($!config.is-expanded( $container, $root-dir));
+
+    $!config.set-css( .get-style-context, :css-class<category-expander>);
+
+    .register-signal( self, 'expand-category-container', 'activate', :$container, :$root-dir);
+  }
+
+  $expander
+}
+}}
 
 #`{{
 #-------------------------------------------------------------------------------
