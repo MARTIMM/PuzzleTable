@@ -6,7 +6,7 @@ use v6.d;
 
 =head1 Description
 
-The sidebar is a widget to show the roots and their containers. Each container has a set of categories and each category has puzzles. The root is a B<PuzzleTable::Gui::RootExpander> and the container is a B<PuzzleTable::Gui::CategoryExpander>.
+The sidebar is a widget to show the roots and their containers. Each container has a set of categories and each category has puzzles. The root is a B<PuzzleTable::Gui::RootExpander> and the container is a B<PuzzleTable::Gui::ContainerExpander>.
 
 Construction of the sidebar:
 
@@ -26,7 +26,7 @@ use PuzzleTable::Config;
 #use PuzzleTable::Config::DragInfo;
 use PuzzleTable::Config::Category;
 use PuzzleTable::Gui::Category;
-#use PuzzleTable::Gui::CategoryExpander;
+#use PuzzleTable::Gui::ContainerExpander;
 use PuzzleTable::Gui::RootExpander;
 
 use GnomeTools::Gtk::DND;
@@ -63,7 +63,7 @@ has Gnome::Gtk4::Grid() $!sidebar-grid;
 #has PuzzleTable::Config::DragInfo $!drag-info;
 
 has PuzzleTable::Gui::RootExpander @root-expanders;
-#has PuzzleTable::Gui::CategoryExpander @cat-expanders;
+#has PuzzleTable::Gui::ContainerExpander @cat-expanders;
 
 #-------------------------------------------------------------------------------
 # Initialize from main page
@@ -123,7 +123,7 @@ method fill-sidebar ( ) {
     # Loop through all containers and make expanders for each of them
     my @containers = $!config.get-containers($root-dir);
     for @containers -> $container {
-      my PuzzleTable::Gui::CategoryExpander $cat-expander .= new(
+      my PuzzleTable::Gui::ContainerExpander $cat-expander .= new(
         :$container, :$root-dir, :$expander-color-count
       );
 
@@ -337,9 +337,13 @@ multi method update-sidebar (
   my Int $root-entry = $!config.get-root-nbr($root-title);
 note "$?LINE $root-title, $root-entry";
 
-  my Gnome::Gtk4::Expander() $root-expander =
-    $!sidebar-grid.get-child-at( 0, $root-entry);
+  my PuzzleTable::Gui::RootExpander $root-expander;
+  $root-expander = @root-expanders[$root-entry];
+  $root-expander.update($container);
 
+#`{{
+#  my Gnome::Gtk4::Expander() $root-expander =
+#    $!sidebar-grid.get-child-at( 0, $root-entry);
   # Find the container where the categories need to be updated. To fid the
   # container we must go through all container grids 
   my Gnome::Gtk4::Grid() $container-grid = $root-expander.get-child;
@@ -369,6 +373,7 @@ note "$?LINE $ri, $root-title";
 
     $c-count++;
   }
+}}
 
   $!config.log( "Time to update sidebar for $container at $root-title", :$t0);
 }

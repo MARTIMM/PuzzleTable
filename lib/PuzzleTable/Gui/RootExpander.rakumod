@@ -20,7 +20,7 @@ use PuzzleTable::Config;
 use PuzzleTable::Gui::Category;
 #use PuzzleTable::Config::DragInfo;
 use PuzzleTable::Config::Category;
-use PuzzleTable::Gui::CategoryExpander;
+use PuzzleTable::Gui::ContainerExpander;
 
 use GnomeTools::Gtk::DND;
 
@@ -29,7 +29,7 @@ use GnomeTools::Gtk::DND;
 
 =head1 Description
 
-Purpose is to represent a root and displays it in an Expander. This expander is then filled with containers which, are PuzzleTable::Gui::CategoryExpanders.
+Purpose is to represent a root and displays it in an Expander. This expander is then filled with containers which, are PuzzleTable::Gui::ContainerExpander.
 
 =end pod
 
@@ -46,7 +46,7 @@ has Int $!expander-color-count;
 
 has PuzzleTable::Config $!config;
 #has PuzzleTable::Config::DragInfo $!drag-info;
-has PuzzleTable::Gui::CategoryExpander @!cat-expanders;
+has Hash %!container-expanders;
 
 #-------------------------------------------------------------------------------
 submethod new ( |c ) {
@@ -61,9 +61,9 @@ submethod BUILD (
   $!config .= instance;
   $!root-nbr = $!config.get-root-nbr( $!root-dir, :title-is-path);
 #  $!drag-info .= instance;
-  my $row-count = 0;
+  my $container-count = 0;
 
-  @!cat-expanders = ();
+  %!container-expanders = %();
 
   with self {
     # Set CSS classes for the root expander
@@ -102,17 +102,17 @@ submethod BUILD (
 #    $!config.set-css( .get-style-context, :css-class<root-expander>);
 
     # Loop through all containers  of this root and make
-    # CategoryExpander's for each of them.
+    # ContainerExpander's for each of them.
     my @containers = $!config.get-containers($!root-dir);
     for @containers -> $container {
-      my PuzzleTable::Gui::CategoryExpander $cat-expander .= new(
+      my PuzzleTable::Gui::ContainerExpander $container-expander .= new(
         :$container, :$!root-dir, :$!expander-color-count
       );
 
       # Fill a grid with categories in $container and $!root-dir
 #      my Gnome::Gtk4::Grid $category-grid = self.set-category-grid;
 
-#      my Gnome::Gtk4::Expander $cat-expander = self.sidebar-category-expander(
+#      my Gnome::Gtk4::Expander $container-expander = self.sidebar-category-expander(
 #        $container, $!root-dir, $category-grid
 #      );
 
@@ -121,7 +121,7 @@ submethod BUILD (
       # Setup DND target on the expander
       my GnomeTools::Gtk::DND $dnd .= new;
       $dnd.set-droptarget(
-        self, $cat-expander, :$dnd, :type<category-expander>
+        self, $container-expander, :$dnd, :type<category-expander>
       );
 
       $dnd.set-droptarget-event(
@@ -129,12 +129,14 @@ submethod BUILD (
       );
 }}
 
-      $container-grid.attach( $cat-expander, 0, $row-count, 5, 1);
+      $container-grid.attach( $container-expander, 0, $container-count, 5, 1);
 
       # Keep the object in an array because of the attributes set in the
       # objects. The returned native object does not have that information.
-      @!cat-expanders.push: $cat-expander;
-      $row-count++;
+      %!container-expanders{$container} = %(
+        :$container-count, :$container-expander
+      );
+      $container-count++;
     }
 
 #`{{
@@ -184,9 +186,70 @@ submethod BUILD (
 
 #-------------------------------------------------------------------------------
 method expand-root-container ( ) {
-note "$?LINE expand root $!root-dir";
   $!config.set-root-expanded(
     $!root-nbr, self.get-expanded ?? False !! True
+  );
+}
+
+#-------------------------------------------------------------------------------
+method update ( Str $container ) { #( Int $root-entry,  ) {
+#find container to update
+#set-category-grid()
+note "$?LINE $!root-nbr, $!root-dir, $container";
+  %!container-expanders{$container}<container-expander>.set-category-grid(
+    $!expander-color-count
+  );
+}
+
+#-------------------------------------------------------------------------------
+method show-tooltip (
+  Int $x, Int $y, gboolean $kb-mode, Gnome::Gtk4::Tooltip() $tooltip,
+  Str :$category
+  --> gboolean
+) {
+  my Str $puzzle-image-name = $!config.get-puzzle-image(
+    $category, $!container, $!root-dir
+  );
+  if ?$puzzle-image-name {
+    my Gnome::Gtk4::Picture $p .= new-picture;
+    $p.set-filename($puzzle-image-name);
+    $tooltip.set-custom($p);
+  }
+
+  True
+}
+
+#-------------------------------------------------------------------------------
+method select-category-in-sidebar (
+  Str:D :$category, Gnome::Gtk4::Button :$cat-button
+) {
+  $*main-window.sidebar.select-category(
+    :$category, :$!container, :$!root-dir, :$cat-button
+  );
+}
+
+#-------------------------------------------------------------------------------
+method process-totals (|c) {
+  $!config.emit-data( :code(PROCESS_TOTALS), |c);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+=finish
+
+#-------------------------------------------------------------------------------
+method expand-category-container ( ) {
+  $!config.set-expand(
+    $!container, $!root-dir, self.get-expanded ?? False !! True
   );
 }
 
@@ -252,18 +315,6 @@ method sidebar-category-expander (
 }
 }}
 
-#-------------------------------------------------------------------------------
-method expand-category-container ( ) {
-  $!config.set-expand(
-    $!container, $!root-dir, self.get-expanded ?? False !! True
-  );
-}
-
-#-------------------------------------------------------------------------------
-method update-category-grid ( Int $root-entry, Str $container ) {
-#find container to update
-#set-category-grid()
-}
 
 #`{{
 #-------------------------------------------------------------------------------
@@ -568,35 +619,3 @@ method cat-expander-drop (
   $drop-ok
 }
 }}
-
-#-------------------------------------------------------------------------------
-method show-tooltip (
-  Int $x, Int $y, gboolean $kb-mode, Gnome::Gtk4::Tooltip() $tooltip,
-  Str :$category
-  --> gboolean
-) {
-  my Str $puzzle-image-name = $!config.get-puzzle-image(
-    $category, $!container, $!root-dir
-  );
-  if ?$puzzle-image-name {
-    my Gnome::Gtk4::Picture $p .= new-picture;
-    $p.set-filename($puzzle-image-name);
-    $tooltip.set-custom($p);
-  }
-
-  True
-}
-
-#-------------------------------------------------------------------------------
-method select-category-in-sidebar (
-  Str:D :$category, Gnome::Gtk4::Button :$cat-button
-) {
-  $*main-window.sidebar.select-category(
-    :$category, :$!container, :$!root-dir, :$cat-button
-  );
-}
-
-#-------------------------------------------------------------------------------
-method process-totals (|c) {
-  $!config.emit-data( :code(PROCESS_TOTALS), |c);
-}
