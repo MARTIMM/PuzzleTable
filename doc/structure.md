@@ -19,8 +19,8 @@ class puzzletable <<(P,#ffffff)>>
 
 puzzletable *-> PuzzleTable::Gui::MainWindow
 PuzzleTable::Gui::MainWindow *-> PuzzleTable::Gui::Sidebar
-PuzzleTable::Gui::Sidebar *-> "*" PuzzleTable::Gui::CategoryExpander
-PuzzleTable::Gui::Container <.. PuzzleTable::Gui::CategoryExpander
+PuzzleTable::Gui::Sidebar *-> "*" PuzzleTable::Gui::ContainerExpander
+PuzzleTable::Gui::Container <.. PuzzleTable::Gui::ContainerExpander
 
 @enduml
 ```
