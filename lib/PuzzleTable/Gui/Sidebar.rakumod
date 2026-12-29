@@ -224,7 +224,7 @@ method sidebar-root-expander (
   $expander
 }
 }}
-
+#`{{
 #-------------------------------------------------------------------------------
 method expand-root (
   Gnome::Gtk4::Expander() :_native-object($expander), Int :$root-nbr
@@ -237,6 +237,7 @@ method expand-root (
 #  );
 #note "$?LINE expand root $root-dir";
 }
+}}
 #`{{
 #-------------------------------------------------------------------------------
 method sidebar-category-expander (
@@ -444,7 +445,7 @@ note "$?LINE $ri, $root-title";
 #my Gnome::Gtk4::Expander() $root-expander =
 #  $!sidebar-grid.get-child-at( 0, $ri);
       my PuzzleTable::Gui::RootExpander $root-expander = @root-expanders[$ri];
-      $root-expander.set-category-grid( $root-entry, $c);
+      $root-expander.update-category-grid( $root-entry, $c);
 
 #      $container-expander.set-child($category-grid);
 
