@@ -93,7 +93,7 @@ submethod BUILD (
     # Check if the expander is opened or not. Then register a callback
     # to handle the events on the expander.
     .set-expanded($!config.is-root-expanded($!root-nbr));
-    .register-signal( self, 'expand-root', 'activate', :$!root-nbr);
+    .register-signal( self, 'expand-root-container', 'activate');
 
     # Place a grid in this root expander
     my Gnome::Gtk4::Grid $container-grid .= new-grid;
@@ -180,6 +180,14 @@ submethod BUILD (
 #  $dnd.set-droptarget-event( self, 'cat-expander-drop-accept', 'accept', :$dnd);
   $dnd.set-droptarget-event( self, 'cat-expander-drop', 'drop', :$dnd);
 }}
+}
+
+#-------------------------------------------------------------------------------
+method expand-root-container ( ) {
+note "$?LINE expand root $!root-dir";
+  $!config.set-root-expanded(
+    $!root-nbr, self.get-expanded ?? False !! True
+  );
 }
 
 #`{{ in BUILD
