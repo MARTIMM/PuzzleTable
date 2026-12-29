@@ -63,6 +63,7 @@ submethod BUILD (
 #  $!drag-info .= instance;
   my $container-count = 0;
 
+  # Storage for all containers
   %!container-expanders = %();
 
   with self {
