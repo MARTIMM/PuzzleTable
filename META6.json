@@ -11,8 +11,8 @@
 
   "provides": {
     "PuzzleTable::Gui::Category": "lib/PuzzleTable/Gui/Category.rakumod",
-    "PuzzleTable::Gui::CategoryExpander": "lib/PuzzleTable/Gui/CategoryExpander.rakumod",
     "PuzzleTable::Gui::Container": "lib/PuzzleTable/Gui/Container.rakumod",
+    "PuzzleTable::Gui::ContainerExpander": "lib/PuzzleTable/Gui/ContainerExpander.rakumod",
     "PuzzleTable::Gui::Dialog": "lib/PuzzleTable/Gui/Dialog.rakumod",
     "PuzzleTable::Gui::DropDown": "lib/PuzzleTable/Gui/DropDown.rakumod",
     "PuzzleTable::Gui::Help": "lib/PuzzleTable/Gui/Help.rakumod",

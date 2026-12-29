@@ -1,4 +1,8 @@
 
+* 2026 12 29 0.12.0
+  * Move also code to **PuzzleTable::Gui::RootExpander**.
+  * Rename **PuzzleTable::Gui::CategoryExpander** to **PuzzleTable::Gui::ContainerExpander** as it describes the purpose better.
+
 * 2026 11 19 0.11.0
   * Move some code from the **Sidebar** class into a new **PuzzleTable::Gui::CategoryExpander** to simplify things.
 
