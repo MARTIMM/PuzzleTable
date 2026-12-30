@@ -129,11 +129,11 @@ submethod BUILD (
         self, 'cat-expander-drop', 'drop', :$dnd, :$container, :$!root-dir
       );
 }}
-
       $container-grid.attach( $container-expander, 0, $container-count, 5, 1);
 
-      # Keep the object in an array because of the attributes set in the
-      # objects. The returned native object does not have that information.
+      # Keep the object in a hash using the name as its key, because of the
+      # attributes set in the objects. The returned native object does not
+      # have that information.
       %!container-expanders{$container} = %(
         :$container-count, :$container-expander
       );
@@ -193,10 +193,11 @@ method expand-root-container ( ) {
 }
 
 #-------------------------------------------------------------------------------
-method update ( Str $container ) { #( Int $root-entry,  ) {
+method update ( Str $container is copy ) { #( Int $root-entry,  ) {
 #find container to update
 #set-category-grid()
 note "$?LINE $!root-nbr, $!root-dir, $container";
+  $container ~~ s/ '_EX_' $//;
   %!container-expanders{$container}<container-expander>.set-category-grid(
     $!expander-color-count
   );
