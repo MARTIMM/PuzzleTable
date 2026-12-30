@@ -329,10 +329,6 @@ multi method update-sidebar (
     $root-dir = $root;
   }
 
-  # Get the child from the scrolled window which is a grid holding expanders
-  # for the root directories.
-#  $!sidebar-grid = $!scrolled-window.get-child;
-
   # Get the expander of the particular root
   my Int $root-entry = $!config.get-root-nbr($root-title);
 note "$?LINE $root-title, $root-entry";
@@ -340,6 +336,26 @@ note "$?LINE $root-title, $root-entry";
   my PuzzleTable::Gui::RootExpander $root-expander;
   $root-expander = @root-expanders[$root-entry];
   $root-expander.update($container);
+
+  $!config.log( "Time to update sidebar for $container at $root-title", :$t0);
+}
+
+#-------------------------------------------------------------------------------
+method process-totals (|c) {
+  $!config.emit-data( :code(PROCESS_TOTALS), |c);
+}
+
+
+
+
+
+
+
+=finish
+
+  # Get the child from the scrolled window which is a grid holding expanders
+  # for the root directories.
+#  $!sidebar-grid = $!scrolled-window.get-child;
 
 #`{{
 #  my Gnome::Gtk4::Expander() $root-expander =
@@ -374,22 +390,6 @@ note "$?LINE $ri, $root-title";
     $c-count++;
   }
 }}
-
-  $!config.log( "Time to update sidebar for $container at $root-title", :$t0);
-}
-
-#-------------------------------------------------------------------------------
-method process-totals (|c) {
-  $!config.emit-data( :code(PROCESS_TOTALS), |c);
-}
-
-
-
-
-
-
-
-=finish
 
 
 #`{{
