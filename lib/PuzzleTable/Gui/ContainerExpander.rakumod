@@ -28,8 +28,8 @@ use GnomeTools::Gtk::DND;
 
 =head1 Description
 
-Purpose is to hold a part of the categories from a root/container and
-displays it in an Expander.
+Purpose is to hold a part of the categories in a container and
+displays the categories in the PuzzleTable::Gui::ContainerExpander.
 
 =end pod
 
@@ -80,10 +80,6 @@ submethod BUILD (
     .set-halign(GTK_ALIGN_FILL);
 
     # Create and place the catagory grid in the expander
-#    my Gnome::Gtk4::Grid $category-grid = self.set-category-grid(
-#      $expander-color-count
-#    );
-#    .set-child($category-grid);
     self.set-category-grid($expander-color-count);
 
     # Expand the widget if opened.

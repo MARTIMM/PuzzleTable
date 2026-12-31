@@ -29,7 +29,7 @@ use GnomeTools::Gtk::DND;
 
 =head1 Description
 
-Purpose is to represent a root and displays it in an Expander. This expander is then filled with containers which, are PuzzleTable::Gui::ContainerExpander.
+Purpose is to represent a root and displays the containers in an Expander. This expander is then filled with PuzzleTable::Gui::ContainerExpander's.
 
 =end pod
 
@@ -126,7 +126,7 @@ submethod BUILD (
       );
 
       $dnd.set-droptarget-event(
-        self, 'cat-expander-drop', 'drop', :$dnd, :$container, :$!root-dir
+        self, 'container-expander-drop', 'drop', :$dnd, :$container, :$!root-dir
       );
 }}
       $container-grid.attach( $container-expander, 0, $container-count, 5, 1);
@@ -172,7 +172,6 @@ submethod BUILD (
     .register-signal( self, 'expand-category-container', 'activate');
 }}
   }
-
 #`{{
   # Setup DND target on the expander
   my GnomeTools::Gtk::DND $dnd .= new;
@@ -180,8 +179,8 @@ submethod BUILD (
     self, self, :$dnd, :type<category-expander>
   );
 
-#  $dnd.set-droptarget-event( self, 'cat-expander-drop-accept', 'accept', :$dnd);
-  $dnd.set-droptarget-event( self, 'cat-expander-drop', 'drop', :$dnd);
+#  $dnd.set-droptarget-event( self, 'container-expander-drop-accept', 'accept', :$dnd);
+  $dnd.set-droptarget-event( self, 'container-expander-drop', 'drop', :$dnd);
 }}
 }
 
@@ -235,6 +234,98 @@ method process-totals (|c) {
   $!config.emit-data( :code(PROCESS_TOTALS), |c);
 }
 
+#`{{
+#-------------------------------------------------------------------------------
+method container-expander-drop-accept (
+  Gnome::Gdk4::Drop() $drop, GnomeTools::Gtk::DND :$dnd --> Bool
+) {
+  my Bool $accept = $dnd.check-accept( $drop, 'text');
+#  my ( Bool $internal, Str $value );
+#  ( $internal, $value ) = $dnd.get-dropped-value( $n-value, $dt);
+note "$?LINE internal?: ";
+  $!config.log("Drop on category expander can be accepted: $accept");
+  $accept
+}
+
+#-------------------------------------------------------------------------------
+method container-expander-drop (
+  N-Value() $n-value, Rat() $x, Rat() $y,
+  Gnome::Gtk4::DropTarget() :_native-object($dt), GnomeTools::Gtk::DND :$dnd
+  --> Bool
+) {
+
+#note "\n$?LINE drop, x, y = $x, $y";
+  my ( Bool $internal, Str $value );
+  ( $internal, $value ) = $dnd.get-dropped-value( $n-value, $dt);
+
+  my Bool $drop-ok = False;
+  if $internal {
+    my ( $from-root, $from-container, $from-category, $from-puzzles ) =
+       $value.split("_||_");
+    $drop-ok = ?$from-puzzles;
+
+#note "Internal drop: $internal\nDropped value:";
+#note "  $drop-ok, $from-root, $from-container, $from-category: $from-puzzles";
+
+    # Add category to list. The category is a used to drop puzzles in.
+    # Message gets defined if something is wrong.
+    my Str $category = 'Drop';
+    my Str $msg = $!config.add-category(
+      $category, $!container, :$!root-dir,
+      :lockable(
+        $!config.is-category-lockable(
+          $from-category, $from-container, $from-root
+        )
+      )
+    );
+
+#note $from-puzzles.split(/\s+/).gist;
+    # Convert indices to puzzle ids
+    my @puzzles = ();
+    for $from-puzzles.split(/\s+/)>>.Int -> $item-pos {
+      @puzzles.push: $*main-window.table.puzzle-objects.get-string($item-pos);
+    }
+
+    # Move puzzle to new category
+    for @puzzles -> $puzzle-id {
+#note "move puzzle $puzzle-id";
+
+      my PuzzleTable::Config::Category $from-config-category .= new(
+        :category-name($from-category),
+        :container($from-container),
+        :root-dir($from-root)
+      );
+
+      $!config.move-puzzle(
+        $from-config-category, $category, $!container, $!root-dir, $puzzle-id
+      );
+    }
+
+    $*main-window.sidebar.update-sidebar(
+      $from-container, $!config.get-root-title($from-root)
+    );
+    $*main-window.sidebar.update-sidebar(
+      $!container, $!config.get-root-title($!root-dir)
+    );
+
+    # Select the source category again to display the changes
+    $*main-window.sidebar.select-category(
+      :category($from-category), :container($from-container),
+      :root-dir($from-root)
+    );
+
+    my PuzzleTable::Gui::Category $category-menu .= new;
+    $category-menu.category-rename2( $category, $!container, $!root-dir);
+  }
+
+  else {
+    note "Dropping $value not accepted";
+
+  }
+
+  $drop-ok
+}
+}}
 
 
 
@@ -526,98 +617,5 @@ method drop-accept (
 method drop-enter ( Rat() $x, Rat() $y --> UInt ) {
 note "$?LINE Enter dropzone at $x, $y";
   GDK_ACTION_COPY;
-}
-
-#`{{
-#-------------------------------------------------------------------------------
-method cat-expander-drop-accept (
-  Gnome::Gdk4::Drop() $drop, GnomeTools::Gtk::DND :$dnd --> Bool
-) {
-  my Bool $accept = $dnd.check-accept( $drop, 'text');
-#  my ( Bool $internal, Str $value );
-#  ( $internal, $value ) = $dnd.get-dropped-value( $n-value, $dt);
-note "$?LINE internal?: ";
-  $!config.log("Drop on category expander can be accepted: $accept");
-  $accept
-}
-}}
-
-#-------------------------------------------------------------------------------
-method cat-expander-drop (
-  N-Value() $n-value, Rat() $x, Rat() $y,
-  Gnome::Gtk4::DropTarget() :_native-object($dt), GnomeTools::Gtk::DND :$dnd
-  --> Bool
-) {
-
-#note "\n$?LINE drop, x, y = $x, $y";
-  my ( Bool $internal, Str $value );
-  ( $internal, $value ) = $dnd.get-dropped-value( $n-value, $dt);
-
-  my Bool $drop-ok = False;
-  if $internal {
-    my ( $from-root, $from-container, $from-category, $from-puzzles ) =
-       $value.split("_||_");
-    $drop-ok = ?$from-puzzles;
-
-#note "Internal drop: $internal\nDropped value:";
-#note "  $drop-ok, $from-root, $from-container, $from-category: $from-puzzles";
-
-    # Add category to list. The category is a used to drop puzzles in.
-    # Message gets defined if something is wrong.
-    my Str $category = 'Drop';
-    my Str $msg = $!config.add-category(
-      $category, $!container, :$!root-dir,
-      :lockable(
-        $!config.is-category-lockable(
-          $from-category, $from-container, $from-root
-        )
-      )
-    );
-
-#note $from-puzzles.split(/\s+/).gist;
-    # Convert indices to puzzle ids
-    my @puzzles = ();
-    for $from-puzzles.split(/\s+/)>>.Int -> $item-pos {
-      @puzzles.push: $*main-window.table.puzzle-objects.get-string($item-pos);
-    }
-
-    # Move puzzle to new category
-    for @puzzles -> $puzzle-id {
-#note "move puzzle $puzzle-id";
-
-      my PuzzleTable::Config::Category $from-config-category .= new(
-        :category-name($from-category),
-        :container($from-container),
-        :root-dir($from-root)
-      );
-
-      $!config.move-puzzle(
-        $from-config-category, $category, $!container, $!root-dir, $puzzle-id
-      );
-    }
-
-    $*main-window.sidebar.update-sidebar(
-      $from-container, $!config.get-root-title($from-root)
-    );
-    $*main-window.sidebar.update-sidebar(
-      $!container, $!config.get-root-title($!root-dir)
-    );
-
-    # Select the source category again to display the changes
-    $*main-window.sidebar.select-category(
-      :category($from-category), :container($from-container),
-      :root-dir($from-root)
-    );
-
-    my PuzzleTable::Gui::Category $category-menu .= new;
-    $category-menu.category-rename2( $category, $!container, $!root-dir);
-  }
-
-  else {
-    note "Dropping $value not accepted";
-
-  }
-
-  $drop-ok
 }
 }}
